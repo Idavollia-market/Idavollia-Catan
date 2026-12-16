@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>卡坦岛棋盘</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="panel-common.js"></script>
+  <script defer src="motion-scheduler.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+  <main id="table">
+    <header class="mast">
+      <div class="heading">
+        <h1 id="title">卡坦岛</h1>
+        <p id="turn">正在同步棋盘…</p>
+      </div>
+      <div id="dice" class="dice" data-anchor="custom:dice" aria-label="尚未掷骰" hidden></div>
+    </header>
+
+    <section class="chart" aria-label="六角棋盘">
+      <div id="viewport">
+        <canvas id="board" tabindex="0" aria-label="卡坦岛棋盘。可用方向键切换合法位置，回车提交当前选择。">
+          可通过行动栏按位置编号进行所有棋盘操作。
+        </canvas>
+        <div class="map-tools" id="map-tools" hidden>
+          <button id="zoom-in" type="button" title="放大棋盘" aria-label="放大棋盘">＋</button>
+          <button id="zoom-out" type="button" title="缩小棋盘" aria-label="缩小棋盘">−</button>
+          <button id="fit" type="button" title="回到全图" aria-label="回到全图">全图</button>
+        </div>
+        <div id="opening" hidden>
+          <span class="hex-illustration" aria-hidden="true"></span>
+          <h2>选择本局剧本</h2>
+          <p id="opening-text"></p>
+        </div>
+        <div id="map-note" class="map-note" role="status" hidden></div>
+        <button id="skip" type="button" hidden>跳过演出</button>
+      </div>
+      <div id="log" class="log" role="status" aria-live="polite"></div>
+    </section>
+    <section class="commands" aria-label="棋盘操作">
+      <div id="sheet"></div>
+      <p id="message" class="feedback" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

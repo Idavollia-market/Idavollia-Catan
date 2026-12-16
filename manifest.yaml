@@ -1,0 +1,39 @@
+schema_version: "1.2"
+plugin_id: catan
+name: "卡坦岛 · 基础与航海家"
+version: "0.1.1"
+engine_api_version: ">=1.0.0,<2.0.0"
+author: "AI Tabletop Engine contributors"
+license: "规则代码 MIT，原存档图像保留原权利"
+description: "在卡坦岛建立村庄、铺设商路，或扬帆探索航海家的九个剧本。支持资源交易、海盗、布匹、奇观与五六人特别建造。"
+tags: ["经营", "交易", "航海", "中文"]
+category: card_board
+kind: wasm
+wasm_entry: plugin.wasm
+sandbox_limits:
+  max_memory_mb: 32
+  max_fuel_per_call: 10000000
+players:
+  min: 2
+  max: 6
+modes:
+  supports_local_solo: true
+  supports_remote_multiplayer: true
+  supports_all_ai_sim: true
+  requires_ai_gm: false
+capabilities:
+  floor_modes: [sequential]
+  channels: [public]
+  guest_install_required: false
+permissions:
+  network_access: false
+  filesystem_scope: plugin_assets_ro
+ui:
+  sandbox_bundle:
+    panels:
+      board:
+        entry: ui_bundle/index.html
+      ledger:
+        entry: ui_bundle/ledger.html
+integrity:
+  content_sha256: null

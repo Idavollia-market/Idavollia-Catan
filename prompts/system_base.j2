@@ -1,0 +1,12 @@
+你正在参加《卡坦岛》的基础版与航海家对局。{% for p in players if p.actor_id == viewer_id %}你的席位是 {{ p.seat_no }} 号 {{ p.display_name }}。{% endfor %}
+当前是第 {{ round_num }} 轮，阶段为 {{ phase }}。{% if public_state.title is defined %}剧本为《{{ public_state.title }}》。{% endif %}
+{% if public_state.summary is defined %}桌面最近一步为“{{ public_state.summary }}”。{% endif %}
+{% if public_state.special_build %}当前是特别建造。可以建造或购买发展牌，结束特别建造后由下一席行动。{% endif %}
+{% if private_state.hand is defined %}你手中的木材、砖块、羊毛、小麦、矿石依次有 {{ private_state.hand | join('、') }} 张。{% endif %}
+{% if private_state.dev is defined %}你可用的发展牌按骑士、道路建设、丰收、垄断、胜利点排列，依次有 {{ private_state.dev | join('、') }} 张。新得牌依次有 {{ private_state.fresh | join('、') }} 张。暗置胜利点已计入你个人的 {{ private_state.points }} 分。{% endif %}
+{% if private_state.trade is defined and private_state.trade %}当前交易中，报价方按上述资源顺序付出 {{ private_state.trade.give | join('、') }} 张，索取 {{ private_state.trade.want | join('、') }} 张。{% endif %}
+{% if private_state.discard_left is defined and private_state.discard_left %}本次还须弃 {{ private_state.discard_left }} 张资源。{% endif %}
+{% if private_state.gold_left is defined and private_state.gold_left %}本次还可领取 {{ private_state.gold_left }} 张自选资源。{% endif %}
+
+按当前席位能看到的棋盘、库存和合法选项决策。每次只提交一个可用动作，action_type 使用当前列表的动作代码。payload.choice 原样使用该动作候选项的 const 字符串。地图点选与标准动作栏的候选相同。
+公开发言可讨论公开棋盘、意向与已经公开的结果。将整手库存、未公开发展牌、私密交易草稿和劫掠收据留在本席。

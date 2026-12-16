@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>卡坦岛账本</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="panel-common.js"></script>
+  <script defer src="ledger.js"></script>
+</head>
+<body>
+  <main id="ledger" aria-label="对局账本">
+    <nav id="tabs" role="tablist" aria-label="账本">
+      <button id="tab-seats" role="tab" type="button" aria-controls="sheet" aria-selected="true" data-tab="seats">玩家</button>
+      <button id="tab-stock" role="tab" type="button" aria-controls="sheet" aria-selected="false" data-tab="stock" tabindex="-1">库存</button>
+    </nav>
+    <span id="access" hidden>只读</span>
+    <div id="sheet" role="tabpanel" aria-labelledby="tab-seats"></div>
+    <p id="message" class="feedback" role="status" aria-live="polite" hidden></p>
+  </main>
+</body>
+</html>
