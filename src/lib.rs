@@ -153,11 +153,6 @@ impl AtpPlugin for Catan {
         let board = decode_board(input.state.data)?;
         Ok(board.fallback(&input.actor_id))
     }
-
-    fn extract_agent_context(&self, input: ExtractAgentContextInput) -> Result<Value, AbiError> {
-        let board = decode_board(input.state.data)?;
-        Ok(board.agent_context(&input.viewer))
-    }
 }
 
 // 存档只在宿主和规则裁决器间传递。变长整数与稀疏棋子的标记可避免各席每步重复解析整张 JSON 对象树。

@@ -134,7 +134,6 @@ fn fog_numbers_stay_in_a_private_independent_stack_until_exploration() {
                 serde_json::to_value(board.project(v.clone())).unwrap(),
                 serde_json::to_value(other.project(v.clone())).unwrap()
             );
-            assert_eq!(board.agent_context(&v), other.agent_context(&v));
         }
     }
 }
@@ -260,6 +259,14 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
             let playing = context.access == ViewerAccess::Player;
             let acting = playing && context.viewer_id == *actor;
             let view = board.project(context);
+            for action in &view.allowed_actions {
+                let choice = &action.payload_schema["properties"]["choice"];
+                assert_eq!(choice["title"], "选择");
+                assert!(choice.get("enum").is_none());
+                assert!(choice["oneOf"].as_array().unwrap().iter().all(|option| {
+                    option["const"].is_string() && option["title"].is_string()
+                }));
+            }
             let ui = serde_json::to_value(&view.ui_directives).unwrap();
             let mut expected_row = Vec::new();
             if board.stage != "choose" {
@@ -347,6 +354,8 @@ fn seed_reproduces_random_fog_without_disclosing_it() {
     );
     let v = viewer("guest", ViewerAccess::Spectator);
     let public = b.project(v.clone());
+    assert!(public.public_state.get("winner").is_none());
+    assert!(public.public_state["scores"][0]["cards"].is_number());
     assert!(public.private_state.as_object().unwrap().is_empty());
     assert!(public.allowed_actions.is_empty());
     assert!(
@@ -369,11 +378,17 @@ fn seed_reproduces_random_fog_without_disclosing_it() {
         changed.public_state["scores"][0]["points"],
         public.public_state["scores"][0]["points"]
     );
-    assert_eq!(b.agent_context(&v)["private_state"], json!({}));
+    assert_eq!(changed.private_state, json!({}));
     let mine = b.project(viewer(&b.seats[0].actor_id, ViewerAccess::Player));
     assert_eq!(mine.private_state["hand"], json!([1, 3, 1, 4, 2]));
     let peer = b.project(viewer(&b.seats[1].actor_id, ViewerAccess::Player));
     assert_eq!(peer.private_state["hand"], json!([0, 0, 0, 0, 0]));
+    let gm = b.project(viewer("gm", ViewerAccess::GameMaster));
+    assert!(gm.allowed_actions.is_empty());
+    assert_eq!(
+        gm.private_state["all_players"][&b.seats[0].actor_id]["hand"],
+        json!([1, 3, 1, 4, 2])
+    );
 }
 #[test]
 fn forged_or_stale_moves_are_rejected_without_side_effects() {

@@ -82,7 +82,7 @@ impl Board {
             Err(e) => ValidationResult::Invalid {
                 code: e.code,
                 message: e.message,
-                hint: None,
+                hint: Some("请在当前动作内选择完整的 choice，切换动作后不要沿用上次的交点或边编号。".into()),
             },
         }
     }

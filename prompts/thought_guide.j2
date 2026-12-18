@@ -1,9 +1,12 @@
-先看当前剧本的胜利条件与你的可用动作。布置时衡量相邻地块的点数和资源种类、港口以及村庄下一步可扩展的位置。城市提高已有地块产量，船与道路交接处需要自己的建筑。
-若要交易，核对自己付得起的资源、港口比率和想完成的下一次建造。收到报价时按报价方的付出与索取判断自己将得到什么。七点弃牌、金田选牌、丰收选牌会分步进行，持续按当前阶段行动。
-{% if public_state.scenario == 3 %}路线可抵达雾区交点以探索。只按已翻开的地形规划。
+{% if public_state is mapping and public_state.special_build is defined and public_state.special_build %}
+当前为特别建造阶段：只能建造或购买发展牌，不能交易、移船或打出发展牌。
+{% endif %}
+{% if public_state is mapping and public_state.scenario is defined %}
+{% if public_state.scenario == 3 %}路线可抵达雾区交点以探索，只按已翻开的地形规划。
 {% elif public_state.scenario == 5 %}留意海岸礼物及可安置赠港的己方海岸。
 {% elif public_state.scenario == 6 %}两匹布换算一分。留意村落库存；有布村落减至三座或更少时，全桌按分数、布匹比较。
 {% elif public_state.scenario == 7 %}积累可升级的船和骑士，沿本色最短航线靠近堡垒。判断军舰数是否足以承受进攻失败的退船风险。
 {% elif public_state.scenario == 8 %}检查可认领的奇观、每阶造价及他人的进度，决定继续扩张或升级奇观。
 {% elif public_state.scenario == 9 %}开局先轮流安置港口，后续可向自己尚未定居的外岛扩展。
-{% endif %}等待其他席位时，保留你的私密手牌和收据。
+{% endif %}
+{% endif %}

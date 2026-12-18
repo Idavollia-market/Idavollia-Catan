@@ -24,6 +24,9 @@ impl Board {
         if let Some(note) = private["receipt"].as_str() {
             private["receipt"] = json!(format!("第 {} 席 · {note}", self.seats[p].seat_no));
         }
+        private.as_object_mut().unwrap().retain(|key, value| {
+            !value.is_null() && !(matches!(key.as_str(), "discard_left" | "gold_left" | "plenty_left") && value == 0)
+        });
         private
     }
 
@@ -50,6 +53,9 @@ impl Board {
         if self.stage == "port_setup" {
             public["next_port"] = json!(self.map_tokens.last());
         }
+        public.as_object_mut().unwrap().retain(|key, value| {
+            !value.is_null() && !(key == "special_build" && value == false)
+        });
         public
     }
 
@@ -116,7 +122,7 @@ impl Board {
         }
         groups.into_iter().map(|(k,opts)|{
             let mut schema=json!({"type":"object","required":["choice"],"additionalProperties":false,
-                "properties":{"choice":{"type":"string","title":"选择"}}});
+                "properties":{"choice":{"title":"选择"}}});
             schema["properties"]["choice"]["oneOf"]=Value::Array(opts);
             AllowedAction{action_type:k.into(),label:self.action_label(k).to_owned(),payload_schema:schema}
         }).collect()
@@ -327,18 +333,6 @@ impl Board {
             seats,
             zones,
         }
-    }
-
-    /// 模型仅接收裁剪的牌面与棋盘；首个候选与离线兜底共享同一排序。
-    pub fn agent_context(&self, v: &ViewerContext) -> Value {
-        let p = self.viewer_seat(v);
-        let mut context = json!({"viewer_id":v.viewer_id,"phase":self.stage,"round_num":self.round,"players":self.seats,
-            "can_act":p==Some(self.actor) && self.outcome.is_none()});
-        context["public_state"] = self.public_summary();
-        context["private_state"] = p
-            .map(|p| self.private_stock(p))
-            .unwrap_or_else(|| json!({}));
-        context
     }
 
     /// 从宿主已裁剪的权威步骤构造骰点或棋盘锚点强调。同步和回放跳转无需补演。

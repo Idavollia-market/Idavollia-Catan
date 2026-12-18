@@ -1,8 +1,8 @@
 schema_version: "1.2"
 plugin_id: catan
 name: "卡坦岛 · 基础与航海家"
-version: "0.1.1"
-engine_api_version: ">=1.0.0,<2.0.0"
+version: "0.2.1"
+engine_api_version: "^2.0"
 author: "AI Tabletop Engine contributors"
 license: "规则代码 MIT，原存档图像保留原权利"
 description: "在卡坦岛建立村庄、铺设商路，或扬帆探索航海家的九个剧本。支持资源交易、海盗、布匹、奇观与五六人特别建造。"
