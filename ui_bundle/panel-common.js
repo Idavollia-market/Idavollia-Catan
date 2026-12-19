@@ -28,33 +28,29 @@ window.CatanPanel = (() => {
   function connect(root,{onView,onActionState,onResize,onPresentation}) {
     let view = null
     let readOnly = true
-    let frame = 0
     let frameKey = ''
-    let pending = null
     let error = ''
-    let requestNumber = 0
     let lastHeight = 0
     const feedback = byId('message')
 
+    const draft = window.connectDraft((state, message) => {
+      error = message
+      onActionState(state)
+      showFeedback()
+    })
     function showFeedback() {
-      feedback.textContent = error || (pending ? '正在等待裁决…' : '')
+      feedback.textContent = error || (draft.busy ? '行动处理中…' : '')
       feedback.hidden = !feedback.textContent
     }
     function canAct() {
-      return !readOnly && !pending && Number.isSafeInteger(view?.phase_seq)
+      return !readOnly && !draft.busy && Number.isSafeInteger(view?.phase_seq)
     }
     function submit(type,value) {
       if (!canAct()) return
       const action = view.allowed_actions.find(a => a.action_type === type)
       const choices = action?.payload_schema?.properties?.choice?.oneOf
       if (typeof value !== 'string' || !choices?.some(o => o.const === value)) return
-      const id = window.crypto?.randomUUID?.() || 'catan-'+root.id+'-'+Date.now().toString(36)+'-'+(++requestNumber)
-      pending = {id,frame,ack:false}
-      error = ''
-      onActionState()
-      showFeedback()
-      window.parent.postMessage({type:'action_submit',request_id:id,action_type:type,
-        payload:{choice:value},expected_phase_seq:view.phase_seq},'*')
+      draft.update(type, {choice:value})
     }
     function receive({source,data}) {
       if (source !== window.parent || !data || typeof data !== 'object') return
@@ -63,11 +59,10 @@ window.CatanPanel = (() => {
         if (!next?.public_state || !Array.isArray(next.players) || !Array.isArray(next.allowed_actions)) return
         const nextReadOnly = data.read_only !== false
         const contextChanged = next.room_id !== view?.room_id || next.viewer_id !== view?.viewer_id || nextReadOnly !== readOnly
-        // 重发同一帧（例如只变了回放倍速）应保留未提交的表单，也不能解除已提交动作的锁。
+        // 重发同一帧（例如只变了回放倍速）应保留未提交的表单。
         const key = JSON.stringify(next)
         const changed = frameKey !== key
-        if (changed) { frame++; frameKey=key }
-        if (contextChanged || (pending?.ack && frame > pending.frame)) pending = null
+        if (changed) frameKey = key
         view = next
         readOnly = nextReadOnly
         if (changed || contextChanged) {
@@ -77,16 +72,6 @@ window.CatanPanel = (() => {
         }
         const speed = Number.isFinite(data.speed) && data.speed > 0 ? data.speed : 1
         onPresentation?.(data.presentation || null,speed)
-      } else if (data.type === 'action_result' && pending && data.request_id === pending.id) {
-        if (data.ok === true) {
-          pending.ack = true
-          if (frame === pending.frame) return
-        } else {
-          error = String(data.error || '动作未获接受，请按当前棋盘重新选择。')
-        }
-        pending = null
-        onActionState()
-        showFeedback()
       }
     }
     function resize() {

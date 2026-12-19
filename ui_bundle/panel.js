@@ -1,4 +1,4 @@
-/** 卡坦岛沙盒棋盘。只绘制宿主投影并提交其中列出的选项；地形、手牌与动作均以当前帧为准。 */
+/** 卡坦岛沙盒棋盘。只绘制宿主投影并预填其中列出的选项；地形、手牌与动作均以当前帧为准。 */
 (() => {
   'use strict'
 
@@ -579,7 +579,7 @@
     if (group.opts.some(o=>o.value===draftChoice)) select.value=draftChoice
     const choose=()=>submit(group.type,select.value)
     select.disabled=!canAct()
-    const confirm=button('提交选择','submit',choose)
+    const confirm=button('预填选择','submit',choose)
     confirm.disabled=!canAct()
     select.addEventListener('change',()=>{
       draftChoice=select.value
@@ -642,6 +642,7 @@
     for (const opt of group.opts) {
       const b=button(opt.title,'option',()=>submit(group.type,opt.value))
       b.disabled=!canAct()
+      b.setAttribute('aria-pressed', String(draftChoice === opt.value))
       list.append(b)
     }
     sheet.append(list)
@@ -682,7 +683,7 @@
     byId('log').textContent=state.summary || ''
     byId('map-tools').hidden=!geometry.tiles.length
     byId('opening').hidden=!initial
-    byId('opening-text').textContent=groups.length ? '从行动栏选择后开始布置。' :
+    byId('opening-text').textContent=groups.length ? '从行动浮条选择后开始布置。' :
       activePlayer ? '等待'+activePlayer.display_name+'选定剧本。' : ''
     canvas.tabIndex=geometry.tiles.length ? 0 : -1
     renderDice(); renderSheet(); dirtyMap(); mapNote()
@@ -763,7 +764,14 @@
       if (inspected && !place(inspected.at,inspected.id)) inspected=null
       renderFrame()
     },
-    onActionState() { renderSheet(); mapNote(); queuePaint() },
+    onActionState(state) {
+      const group = groups.find(g => g.type === state.action_type)
+      if (group?.opts.some(o => o.value === state.payload?.choice)) {
+        active = group.type
+        draftChoice = state.payload.choice
+      } else if (!state.action_type) draftChoice = null
+      renderSheet(); mapNote(); queuePaint()
+    },
     onResize:dirtyMap,
     onPresentation(presentation,nextSpeed) {
       speed=nextSpeed

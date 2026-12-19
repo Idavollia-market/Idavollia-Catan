@@ -246,7 +246,6 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
     let lobby = Board::new(game.room_id.clone(), game.seats.clone());
     let board_panel = json!({"component": "sandbox_panel", "panel_id": "board"});
     let ledger_panel = json!({"component": "sandbox_panel", "panel_id": "ledger"});
-    let action_bar = json!({"component": "action_bar"});
 
     for board in [&lobby, &game] {
         let actor = &board.seats[board.actor].actor_id;
@@ -268,21 +267,10 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
                 }));
             }
             let ui = serde_json::to_value(&view.ui_directives).unwrap();
-            let mut expected_row = Vec::new();
-            if board.stage != "choose" {
-                expected_row.push(&ledger_panel);
-            }
-            if acting {
-                expected_row.push(&action_bar);
-            }
-
             let mut directives = ui.as_array().unwrap().iter();
             assert_eq!(directives.next(), Some(&board_panel));
-            if !expected_row.is_empty() {
-                assert_eq!(
-                    directives.next(),
-                    Some(&json!({"component": "row", "children": expected_row}))
-                );
+            if board.stage != "choose" {
+                assert_eq!(directives.next(), Some(&ledger_panel));
             }
             assert_eq!(directives.next().unwrap()["component"], "table_scene");
             if playing {

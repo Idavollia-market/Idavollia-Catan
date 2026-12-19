@@ -145,17 +145,10 @@ impl Board {
         let mut ui = vec![UiDirective::NamedSandboxPanel {
             panel_id: "board".into(),
         }];
-        let mut row = Vec::new();
         if self.stage != "choose" {
-            row.push(UiDirective::NamedSandboxPanel {
+            ui.push(UiDirective::NamedSandboxPanel {
                 panel_id: "ledger".into(),
             });
-        }
-        if !allowed.is_empty() {
-            row.push(UiDirective::ActionBar);
-        }
-        if !row.is_empty() {
-            ui.push(UiDirective::Row { children: row });
         }
         ui.push(self.standard_table(mine, &allowed));
         let mut private = json!({});

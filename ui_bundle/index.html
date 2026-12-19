@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>卡坦岛棋盘</title>
   <link rel="stylesheet" href="panel.css">
+  <script defer src="./actions.js"></script>
+  <script defer src="./draft.js"></script>
   <script defer src="panel-common.js"></script>
   <script defer src="motion-scheduler.js"></script>
   <script defer src="panel.js"></script>
@@ -21,8 +23,8 @@
 
     <section class="chart" aria-label="六角棋盘">
       <div id="viewport">
-        <canvas id="board" tabindex="0" aria-label="卡坦岛棋盘。可用方向键切换合法位置，回车提交当前选择。">
-          可通过行动栏按位置编号进行所有棋盘操作。
+        <canvas id="board" tabindex="0" aria-label="卡坦岛棋盘。可用方向键切换合法位置，回车预填当前选择。">
+          可通过行动浮条按位置编号进行所有棋盘操作。
         </canvas>
         <div class="map-tools" id="map-tools" hidden>
           <button id="zoom-in" type="button" title="放大棋盘" aria-label="放大棋盘">＋</button>
