@@ -86,7 +86,7 @@ window.CatanPanel = (() => {
     window.addEventListener('message',receive)
     if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(root)
     window.addEventListener('resize',resize)
-    window.parent.postMessage({type:'ready'},'*')
+    window.parent.postMessage({ type: 'ready', replaces_table: true },'*')
     requestAnimationFrame(resize)
     return {canAct,submit}
   }
