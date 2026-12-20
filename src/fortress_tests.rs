@@ -454,9 +454,7 @@ fn play_to_printed_objective(scenario: usize, n: usize, seed: u64) {
         .collect();
     let mut board = Board::new("航海家专项验收".into(), seats);
     let mut rng = TestRng(seed);
-    board
-        .apply("p1", &Act::single("scenario", scenario).wire(), &mut rng)
-        .unwrap();
+    board.start(scenario as u8, &mut rng);
     let mut assaults = vec![0; n];
     let mut stages = vec![0; n];
     let mut steps = 0;

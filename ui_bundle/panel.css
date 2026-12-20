@@ -59,7 +59,6 @@ h1 { font-size: clamp(1.4rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: .
     radial-gradient(ellipse at 50% 41%, #3e7270 0%, #2e6064 47%, #143e45 95%),
     linear-gradient(#1d5355, #133e45);
 }
-.opening-stage #viewport { min-height: 0; height: clamp(168px, 23vw, 245px); }
 #viewport::after {
   content: ""; position: absolute; inset: 7px; border: 1px solid #d9c4943d;
   border-radius: 3px; pointer-events: none; z-index: 0;
@@ -88,16 +87,6 @@ h1 { font-size: clamp(1.4rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: .
   padding: .32rem .68rem; border: 1px solid #bba77987; border-radius: 6px;
   background: #10363bf0; color: #fff4ce; font-size: .76rem; pointer-events: none;
 }
-#opening {
-  position: absolute; z-index: 1; inset: 0; display: grid; align-content: center;
-  justify-items: center; text-align: center; gap: .4rem; color: #f6e9c8; padding: 1.2rem;
-}
-.hex-illustration {
-  width: clamp(85px, 12vw, 142px); aspect-ratio: 208 / 240; margin-bottom: .8rem;
-  background: url("tiles/0.webp") center / cover; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-}
-#opening h2 { font-size: clamp(1.25rem, 3vw, 1.85rem); color: #fff5d9; }
-#opening p { font-size: .87rem; }
 .log {
   min-height: 2.65rem; padding: .6rem 1rem .65rem 1.18rem; display: flex; align-items: center;
   font-size: .83rem; line-height: 1.5; color: #133c40; background: #e6dfc7;

@@ -16,7 +16,7 @@
   const LOC = {settlement:'node',city:'node',road:'edge',ship:'edge',move_ship:'edge',lift_ship:'edge',
     start_port:'edge',gift_port:'edge',move_robber:'tile',move_pirate:'tile'}
   const AREA = {node:'交点',edge:'边',tile:'地块'}
-  const PHASE = {choose:'选择剧本',setup_site:'开局放置村庄',setup_route:'开局放置商路',port_setup:'布置港口',
+  const PHASE = {setup_site:'开局放置村庄',setup_route:'开局放置商路',port_setup:'布置港口',
     roll:'等待掷骰',build:'交易与建造',free_route:'免费建造',gift_port:'安置港口礼物',
     move_ship_dest:'移动船只',discard:'七点弃牌',gold:'领取资源',hazard:'移动强盗或海盗',steal:'选择劫掠对象',
     plenty:'选择丰收资源',trade_draft:'拟定交易报价',trade_reply:'回应交易报价',over:'对局结束'}
@@ -670,21 +670,16 @@
     }
   }
   function renderFrame() {
-    const state=getBoard(), initial=view.phase==='choose'
-    byId('table').classList.toggle('opening-stage',initial)
+    const state=getBoard()
     const activePlayer=currentMember()
     const phaseLabel=state.phase_label || PHASE[view.phase] || selectedGroup()?.label || '行动'
     byId('title').textContent=state.title || '卡坦岛'
-    const info=initial ? [(view.players || []).length+' 位玩家',phaseLabel] :
-      ['第 '+view.round_num+' 轮',state.special_build?'特别建造':phaseLabel,'目标 '+state.target+' 分']
+    const info=['第 '+view.round_num+' 轮',state.special_build?'特别建造':phaseLabel,'目标 '+state.target+' 分']
     if (activePlayer) info.push(activePlayer.display_name)
     if (readOnly) info.push('只读')
     byId('turn').textContent=info.join(' · ')
     byId('log').textContent=state.summary || ''
     byId('map-tools').hidden=!geometry.tiles.length
-    byId('opening').hidden=!initial
-    byId('opening-text').textContent=groups.length ? '从行动浮条选择后开始布置。' :
-      activePlayer ? '等待'+activePlayer.display_name+'选定剧本。' : ''
     canvas.tabIndex=geometry.tiles.length ? 0 : -1
     renderDice(); renderSheet(); dirtyMap(); mapNote()
   }

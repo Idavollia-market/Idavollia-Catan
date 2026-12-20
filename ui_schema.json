@@ -1,7 +1,6 @@
 {
   "schema_version": "1.2",
   "phase_labels": {
-    "choose": "选择剧本",
     "port_setup": "布置新世界港口",
     "setup_site": "布置起始村庄",
     "setup_route": "布置起始路线",
@@ -25,7 +24,7 @@
       {
         "heading": "选择剧本与布置村庄",
         "paragraphs": [
-          "基础版支持 2 至 6 人，航海家九个剧本支持 3 至 6 人。首位玩家选择剧本，系统确定起始席。轮到你时，从动作栏选择建造类型，在棋盘上点选高亮交点或边。标准牌桌可按地形、点数与编号选择同一位置。",
+          "基础版支持 2 至 6 人，航海家九个剧本支持 3 至 6 人。房主在建房时选择剧本，系统确定起始席。轮到你时，从动作栏选择建造类型，在棋盘上点选高亮交点或边。标准牌桌可按地形、点数与编号选择同一位置。",
           "第一轮顺时针放村庄，在旁边放一条道路，航海家在海岸也可放船。第二轮从最后一席逆时针布置。与最后一座起始村庄相邻的每块资源地各给一张起始资源。通常每席布置两座村庄，《卡坦的布匹》布置三座。"
         ]
       },
@@ -126,6 +125,79 @@
       }
     ]
   },
+  "action_dock": {
+    "surface": {
+      "background": "dock-surface",
+      "background_color": "#092833",
+      "glass": false,
+      "radius": 28
+    },
+    "font": {
+      "family": "sans_serif",
+      "size": 15,
+      "weight": 600,
+      "color": "#FFF2D8",
+      "shadow": "dark"
+    },
+    "button": {
+      "background": "dock-key",
+      "background_color": "#165064",
+      "hover_background": "dock-hover",
+      "pressed_background": "dock-press",
+      "disabled_background": "dock-disabled",
+      "layout": "icon_left",
+      "icon_size": 20,
+      "radius": 22
+    },
+    "actions": {
+      "settlement": { "icon": "dock-house" },
+      "city": { "icon": "dock-castle" },
+      "road": { "icon": "dock-road" },
+      "road_building": { "icon": "dock-road" },
+      "ship": { "icon": "dock-ship" },
+      "move_ship": { "icon": "dock-ship" },
+      "lift_ship": { "icon": "dock-ship" },
+      "start_port": { "icon": "dock-port" },
+      "gift_port": { "icon": "dock-port" },
+      "roll": { "icon": "dock-dice" },
+      "buy_dev": { "icon": "dock-cards" },
+      "open_trade": { "icon": "dock-trade" },
+      "bank_trade": { "icon": "dock-trade" },
+      "trade_counter": { "icon": "dock-trade" },
+      "knight": { "icon": "dock-shield" },
+      "end_turn": {
+        "icon": "dock-next",
+        "background": "dock-press",
+        "background_color": "#0f3643"
+      },
+      "finish_special": { "icon": "dock-next" },
+      "trade_accept": { "icon": "dock-check" },
+      "trade_cancel": {
+        "background": "dock-press",
+        "background_color": "#0f3643"
+      },
+      "cancel_move": {
+        "background": "dock-press",
+        "background_color": "#0f3643"
+      }
+    },
+    "confirm": {
+      "background": "dock-confirm",
+      "background_color": "#F8AE63",
+      "hover_background": "dock-confirm-hover",
+      "pressed_background": "dock-confirm-press",
+      "disabled_background": "dock-confirm-press",
+      "radius": 22
+    },
+    "cancel": {
+      "background": "dock-press",
+      "background_color": "#092833",
+      "hover_background": "dock-hover",
+      "pressed_background": "dock-disabled",
+      "disabled_background": "dock-disabled",
+      "radius": 22
+    }
+  },
   "components": [
     {
       "component": "sandbox_panel"
@@ -141,6 +213,26 @@
     "cover": "assets/cover.webp",
     "table": "assets/table.webp",
     "images": {
+      "dock-surface": "assets/dock/surface.svg",
+      "dock-key": "assets/dock/key.svg",
+      "dock-hover": "assets/dock/hover.svg",
+      "dock-press": "assets/dock/press.svg",
+      "dock-disabled": "assets/dock/disabled.svg",
+      "dock-confirm": "assets/dock/confirm.svg",
+      "dock-confirm-hover": "assets/dock/confirm-hover.svg",
+      "dock-confirm-press": "assets/dock/confirm-press.svg",
+      "dock-map": "assets/dock/map.svg",
+      "dock-house": "assets/dock/house.svg",
+      "dock-castle": "assets/dock/castle.svg",
+      "dock-road": "assets/dock/road.svg",
+      "dock-ship": "assets/dock/ship.svg",
+      "dock-port": "assets/dock/port.svg",
+      "dock-dice": "assets/dock/dice.svg",
+      "dock-cards": "assets/dock/cards.svg",
+      "dock-trade": "assets/dock/trade.svg",
+      "dock-shield": "assets/dock/shield.svg",
+      "dock-next": "assets/dock/next.svg",
+      "dock-check": "assets/dock/check.svg",
       "reference": "assets/reference.webp",
       "r0": "assets/r0.webp",
       "r1": "assets/r1.webp",

@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario"
+  ],
+  "properties": {
+    "scenario": {
+      "title": "地图与胜利条件",
+      "type": "integer",
+      "default": 0,
+      "oneOf": [
+        {
+          "const": 0,
+          "title": "基础版",
+          "description": "10 分获胜。双人局自动使用小地图。",
+          "x-image": "scenario0"
+        },
+        {
+          "const": 1,
+          "title": "驶向新海岸",
+          "description": "14 分获胜。从主岛出发，首次在每座外岛建村额外得 2 分。",
+          "x-image": "scenario1"
+        },
+        {
+          "const": 2,
+          "title": "四岛群",
+          "description": "13 分获胜。起始村可分岛，首次在起始村以外的岛屿建村额外得 2 分。",
+          "x-image": "scenario2"
+        },
+        {
+          "const": 3,
+          "title": "迷雾群岛",
+          "description": "12 分获胜。道路或船揭开未知地格，发现产地可取得资源。",
+          "x-image": "scenario3"
+        },
+        {
+          "const": 4,
+          "title": "穿越沙漠",
+          "description": "14 分获胜。越过沙漠或前往外岛，在新区首次建村有额外奖励。",
+          "x-image": "scenario4"
+        },
+        {
+          "const": 5,
+          "title": "被遗忘的部落",
+          "description": "13 分获胜。派船探索海岸，可获得分数、发展牌或港口。",
+          "x-image": "scenario5"
+        },
+        {
+          "const": 6,
+          "title": "卡坦的布匹",
+          "description": "14 分获胜。每 2 匹布计 1 分，有布的村落减至 3 座或更少时提前结算。",
+          "x-image": "scenario6"
+        },
+        {
+          "const": 7,
+          "title": "海盗群岛",
+          "description": "升级军舰并攻打堡垒。须同时解放自己的堡垒并达到 10 分。",
+          "x-image": "scenario7"
+        },
+        {
+          "const": 8,
+          "title": "卡坦奇观",
+          "description": "建成第四阶奇观，或至少 10 分且自己的奇观阶数严格领先。",
+          "x-image": "scenario8"
+        },
+        {
+          "const": 9,
+          "title": "新世界",
+          "description": "12 分获胜。随机地图，玩家先轮流放港口，再布置村庄。",
+          "x-image": "scenario9"
+        }
+      ]
+    }
+  },
+  "x-atp": {
+    "scenario": {
+      "options": [
+        {
+          "value": 1,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 2,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 3,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 4,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 5,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 6,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 7,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 8,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        },
+        {
+          "value": 9,
+          "when": {
+            "players": [
+              3,
+              6
+            ]
+          },
+          "reason": "航海家剧本需要 3–6 人。"
+        }
+      ]
+    }
+  }
+}

@@ -32,7 +32,7 @@ impl AtpPlugin for Catan {
     fn init_game(
         &self,
         mut input: InitGameInput,
-        _rng: &mut impl PluginRng,
+        rng: &mut impl PluginRng,
     ) -> Result<InitGameOutput, AbiError> {
         input.players.retain(|p| p.player_type != PlayerType::Gm);
         if input.players.iter().any(|p| p.seat_no == 0) {
@@ -88,7 +88,14 @@ impl AtpPlugin for Catan {
             })
             .collect();
 
-        let board = Board::new(input.room_id, seats);
+        if !input.config.as_object().is_some_and(|fields| fields.keys().all(|key| key == "scenario")) {
+            return Err(AbiError::new("invalid_config", "房间规则格式无效或含未知选项"));
+        }
+        let mut board = Board::new(input.room_id, seats);
+        let scenario = input.config.get("scenario").map_or(Some(0), Value::as_u64)
+            .filter(|&n| n < map::TITLES.len() as u64 && (n == 0 || board.seats.len() >= 3))
+            .ok_or_else(|| AbiError::new("invalid_config", "剧本编号无效或人数不足"))?;
+        board.start(scenario as u8, rng);
         let phase = board.phase();
         let data = encode_board(&board)?;
 

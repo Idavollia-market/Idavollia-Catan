@@ -7,7 +7,7 @@ use crate::{
 use plugin_sdk::{PluginRng, abi::PlayerSeatView};
 
 impl Board {
-    /// 创建等待首席选择剧本的空棋盘。
+    /// 分配棋盘存储，随后根据房间剧本布置地图。
     pub fn new(room_id: String, seats: Vec<PlayerSeatView>) -> Self {
         let n = seats.len();
         Self {
@@ -31,7 +31,7 @@ impl Board {
             turn: 0,
             actor: 0,
             round: 1,
-            stage: "choose".into(),
+            stage: "setup_site".into(),
             setup_count: 0,
             anchor: None,
             special_build: false,
@@ -51,7 +51,7 @@ impl Board {
             victim_is_ship: false,
             economy: Default::default(),
             scenario_state: Default::default(),
-            summary: "选择本局使用的基础版或航海家剧本。".into(),
+            summary: String::new(),
             outcome: None,
         }
     }

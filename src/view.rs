@@ -41,7 +41,7 @@ impl Board {
             .iter()
             .find_map(|&(id, label)| (id == self.stage).then_some(label));
         let mut public = json!({
-            "title":if self.stage=="choose" {"卡坦岛"}else{TITLES[self.scenario as usize]},
+            "title":TITLES[self.scenario as usize],
             "scenario":self.scenario,"summary":self.summary,"target":self.target,"dice":self.dice,
             "bank":self.bank,"dev_left":self.deck.len(),"robber":self.robber,"pirate":self.pirate,
             "special_build":self.special_build,
@@ -145,11 +145,9 @@ impl Board {
         let mut ui = vec![UiDirective::NamedSandboxPanel {
             panel_id: "board".into(),
         }];
-        if self.stage != "choose" {
-            ui.push(UiDirective::NamedSandboxPanel {
-                panel_id: "ledger".into(),
-            });
-        }
+        ui.push(UiDirective::NamedSandboxPanel {
+            panel_id: "ledger".into(),
+        });
         ui.push(self.standard_table(mine, &allowed));
         let mut private = json!({});
         if let Some(p) = mine {
@@ -278,7 +276,7 @@ impl Board {
                 .as_array()
                 .unwrap();
             // 整组选项较多时由动作栏呈现，避免重复几十张图卡和位置描述。
-            if opts.len() > 6 && group.action_type != "scenario" {
+            if opts.len() > 6 {
                 continue;
             }
             let cards = opts
@@ -301,7 +299,6 @@ impl Board {
                         .map(|(id, _)| id)
                         .unwrap_or("");
                     let art = match group.action_type.as_str() {
-                        "scenario" => format!("scenario{location}"),
                         "discard" | "choose_gold" | "choose_plenty" | "monopoly" | "bank_trade"
                         | "offer_give" | "offer_want" | "offer_remove_give"
                         | "offer_remove_want" => format!("r{location}"),

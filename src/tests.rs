@@ -243,11 +243,11 @@ fn uninstalled_guest_receives_every_chinese_phase_label() {
 #[test]
 fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
     let (game, _) = started(1, 3, 17);
-    let lobby = Board::new(game.room_id.clone(), game.seats.clone());
+    let (ports, _) = started(9, 3, 17);
     let board_panel = json!({"component": "sandbox_panel", "panel_id": "board"});
     let ledger_panel = json!({"component": "sandbox_panel", "panel_id": "ledger"});
 
-    for board in [&lobby, &game] {
+    for board in [&ports, &game] {
         let actor = &board.seats[board.actor].actor_id;
         let next = &board.seats[(board.actor + 1) % board.seats.len()].actor_id;
         for context in [
@@ -269,9 +269,7 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
             let ui = serde_json::to_value(&view.ui_directives).unwrap();
             let mut directives = ui.as_array().unwrap().iter();
             assert_eq!(directives.next(), Some(&board_panel));
-            if board.stage != "choose" {
-                assert_eq!(directives.next(), Some(&ledger_panel));
-            }
+            assert_eq!(directives.next(), Some(&ledger_panel));
             assert_eq!(directives.next().unwrap()["component"], "table_scene");
             if playing {
                 assert_eq!(directives.next().unwrap()["component"], "secret_drawer");
@@ -579,5 +577,26 @@ fn compact_state_preserves_every_layout_and_loads_earlier_objects() {
             serde_json::to_value(decode_board(object.clone()).unwrap()).unwrap(),
             object
         );
+    }
+}
+
+#[test]
+fn room_settings_start_play_and_reject_unsupported_options() {
+    let open = |n: u32, config: Value| Catan.init_game(InitGameInput {
+        room_id: "room".into(), config, rng_seed: 18,
+        players: (1..=n).map(|seat_no| RoomPlayer {
+            id: format!("p{seat_no}"), seat_no, display_name: format!("玩家{seat_no}"), player_type: PlayerType::Ai,
+        }).collect(),
+    }, &mut TestRng(18));
+    for config in (0..=9).map(|scenario| json!({"scenario":scenario})) {
+        let out = open(3, config.clone()).unwrap();
+        let board = decode_board(out.state.data).unwrap();
+        assert_eq!(json!(board.scenario), config["scenario"]);
+        assert_eq!(board.stage, if board.scenario == 9 { "port_setup" } else { "setup_site" });
+        assert!(!board.options().is_empty());
+        assert!(board.options().iter().all(|act| act.0 != "scenario"));
+    }
+    for (n, config) in [(2, json!({"scenario":1})), (4, json!({"scenario":10})), (3, json!({"scenario":"0"}))] {
+        assert!(open(n, config).is_err());
     }
 }

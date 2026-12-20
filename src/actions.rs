@@ -30,10 +30,6 @@ impl Board {
         if self.outcome.is_some() {
             return vec![];
         }
-        if self.stage == "choose" {
-            let last = if self.players.len() == 2 { 0 } else { 9 };
-            return (0..=last).map(|s| Act::single("scenario", s)).collect();
-        }
         if self.stage == "port_setup" {
             return (0..self.ports.len())
                 .filter(|&e| self.port_open(e))
@@ -105,7 +101,6 @@ impl Board {
         let pre_label = self.option_title(selected);
         let old_summary = self.summary.clone();
         match selected {
-            Act("scenario", s, _) => self.start(s as u8, rng),
             Act("start_port", e, _) => self.place_start_port(e),
             a if self.apply_geometry(a, rng) => {}
             a if self.apply_economy(a, rng) => {}
@@ -157,7 +152,6 @@ impl Board {
     pub fn option_title(&self, a: Act) -> String {
         let Act(kind, i, _) = a;
         match kind {
-            "scenario" => map::TITLES[i].into(),
             "wonder_claim" | "wonder_stage" => format!("{} · {}", verb(kind), self.wonder_name(i)),
             "use_gift_port" => format!("安置{}港", map::RES.get(i).unwrap_or(&"通用")),
             _ if location_kind(kind).is_some() => {
@@ -237,7 +231,6 @@ pub fn location_kind(kind: &str) -> Option<&'static str> {
 /// 给棋盘与剧本动作提供统一的中文名称。
 pub fn verb(kind: &str) -> &str {
     match kind {
-        "scenario" => "选择剧本",
         "settlement" => "建村庄",
         "city" => "升级城市",
         "road" => "铺设道路",

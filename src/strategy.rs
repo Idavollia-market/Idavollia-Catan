@@ -309,7 +309,6 @@ impl Board {
         let p = self.actor;
         let Act(k, i, j) = a;
         match k {
-            "scenario" => 1100 - i as i32,
             "start_port" => 1000,
             "roll" => 6000,
             "settlement" => 7300 + ctx.site[i],
