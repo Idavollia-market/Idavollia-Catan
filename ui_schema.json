@@ -24,7 +24,7 @@
       {
         "heading": "选择剧本与布置村庄",
         "paragraphs": [
-          "基础版支持 2 至 6 人，航海家九个剧本支持 3 至 6 人。房主在建房时选择剧本，系统确定起始席。轮到你时，从动作栏选择建造类型，在棋盘上点选高亮交点或边。标准牌桌可按地形、点数与编号选择同一位置。",
+          "基础版支持 2 至 6 人，航海家九个剧本支持 3 至 6 人。房主在建房时选择剧本，系统确定起始席。轮到你时，从动作栏选择建造类型，在棋盘上点选高亮交点或边。免装房客可通过行动浮条按地形、点数与编号选择同一位置。",
           "第一轮顺时针放村庄，在旁边放一条道路，航海家在海岸也可放船。第二轮从最后一席逆时针布置。与最后一座起始村庄相邻的每块资源地各给一张起始资源。通常每席布置两座村庄，《卡坦的布匹》布置三座。"
         ]
       },
@@ -203,15 +203,11 @@
       "component": "sandbox_panel"
     },
     {
-      "component": "table_scene"
-    },
-    {
       "component": "secret_drawer"
     }
   ],
   "assets": {
     "cover": "assets/cover.webp",
-    "table": "assets/table.webp",
     "images": {
       "dock-surface": "assets/dock/surface.svg",
       "dock-key": "assets/dock/key.svg",

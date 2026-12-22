@@ -270,13 +270,18 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
             let mut directives = ui.as_array().unwrap().iter();
             assert_eq!(directives.next(), Some(&board_panel));
             assert_eq!(directives.next(), Some(&ledger_panel));
-            assert_eq!(directives.next().unwrap()["component"], "table_scene");
             if playing {
                 assert_eq!(directives.next().unwrap()["component"], "secret_drawer");
             } else {
                 assert_eq!(view.private_state, json!({}));
             }
             assert!(directives.next().is_none());
+            assert!(
+                !ui.as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|item| item["component"] == "table_scene")
+            );
 
             // 免装客机通过标准控件提交同一组 choice，包括棋盘上的每个合法交点。
             let expected = if acting { board.options() } else { vec![] };

@@ -148,7 +148,6 @@ impl Board {
         ui.push(UiDirective::NamedSandboxPanel {
             panel_id: "ledger".into(),
         });
-        ui.push(self.standard_table(mine, &allowed));
         let mut private = json!({});
         if let Some(p) = mine {
             private = self.private_stock(p);
@@ -230,101 +229,6 @@ impl Board {
         }
     }
 
-    fn standard_table(&self, mine: Option<usize>, groups: &[AllowedAction]) -> UiDirective {
-        let seats = self
-            .seats
-            .iter()
-            .enumerate()
-            .map(|(p, s)| TableSeat {
-                actor_id: s.actor_id.clone(),
-                status: format!(
-                    "{} 分 · {} 资源 · 商路 {}",
-                    if self.outcome.is_some() {
-                        self.points(p)
-                    } else {
-                        self.public_points(p)
-                    },
-                    self.total_hand(p),
-                    self.lengths[p]
-                ),
-                badges: vec![],
-                dimmed: false,
-                concealed: 0,
-                back_asset: None,
-                token_asset: None,
-                shown: vec![],
-                tokens: None,
-            })
-            .collect();
-        let mut zones = vec![];
-        if let Some(p) = mine {
-            let cards = (0..5)
-                .filter(|&r| self.players[p].hand[r] > 0)
-                .map(|r| {
-                    card(
-                        format!("r{r}"),
-                        format!("{} ×{}", RES[r], self.players[p].hand[r]),
-                        None,
-                    )
-                })
-                .collect();
-            zones.push(zone("hand", TableSlot::Hand, "我的资源", cards));
-        }
-        // 候选区使用同一套带地形与点数的选项，免装玩家也能选择确切的交点与边。
-        for group in groups {
-            let opts = group.payload_schema["properties"]["choice"]["oneOf"]
-                .as_array()
-                .unwrap();
-            // 整组选项较多时由动作栏呈现，避免重复几十张图卡和位置描述。
-            if opts.len() > 6 {
-                continue;
-            }
-            let cards = opts
-                .iter()
-                .map(|opt| {
-                    let pick = TablePick {
-                        action_type: group.action_type.clone(),
-                        field: "choice".into(),
-                        value: opt["const"].clone(),
-                        requires: vec![],
-                        target_ids: vec![],
-                        primary: true,
-                        await_drop: None,
-                        hint: None,
-                        confirm: Some(true),
-                    };
-                    let location = opt["const"]
-                        .as_str()
-                        .and_then(|value| value.split_once(':'))
-                        .map(|(id, _)| id)
-                        .unwrap_or("");
-                    let art = match group.action_type.as_str() {
-                        "discard" | "choose_gold" | "choose_plenty" | "monopoly" | "bank_trade"
-                        | "offer_give" | "offer_want" | "offer_remove_give"
-                        | "offer_remove_want" => format!("r{location}"),
-                        "knight" => "d0".into(),
-                        "road_building" => "d1".into(),
-                        "plenty" => "d2".into(),
-                        "buy_dev" => "back".into(),
-                        _ => "reference".into(),
-                    };
-                    card(art, opt["title"].as_str().unwrap().into(), Some(pick))
-                })
-                .collect();
-            zones.push(zone(
-                &group.action_type,
-                TableSlot::Choices,
-                &group.label,
-                cards,
-            ));
-        }
-        UiDirective::TableScene {
-            center_note: None,
-            seats,
-            zones,
-        }
-    }
-
     /// 从宿主已裁剪的权威步骤构造骰点或棋盘锚点强调。同步和回放跳转无需补演。
     pub fn presentation(events: &[GameEvent]) -> Option<Presentation> {
         let event = events.iter().find(|e| e.event_type == "catan_step")?;
@@ -350,31 +254,5 @@ impl Board {
             );
         }
         batch.build()
-    }
-}
-
-fn card(asset_id: String, label: String, pick: Option<TablePick>) -> TableCard {
-    TableCard {
-        instance_id: None,
-        asset_id,
-        alt: label.clone(),
-        caption: Some(label),
-        detail: None,
-        detail_placement: None,
-        face_down: false,
-        pick,
-    }
-}
-fn zone(id: &str, slot: TableSlot, label: &str, cards: Vec<TableCard>) -> TableZone {
-    TableZone {
-        id: id.into(),
-        slot,
-        label: label.into(),
-        when_field: None,
-        count: None,
-        order_field: None,
-        cards,
-        drops: None,
-        tokens: None,
     }
 }
