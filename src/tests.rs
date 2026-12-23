@@ -244,20 +244,30 @@ fn uninstalled_guest_receives_every_chinese_phase_label() {
 fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
     let (game, _) = started(1, 3, 17);
     let (ports, _) = started(9, 3, 17);
+    let mut finished = game.clone();
+    finished.stage = "over".into();
+    finished.outcome = Some(VictoryResult {
+        winner_ids: vec![finished.seats[0].actor_id.clone()],
+        winning_teams: vec![],
+        reason: "target_reached".into(),
+        summary: "测试终局".into(),
+    });
     let board_panel = json!({"component": "sandbox_panel", "panel_id": "board"});
     let ledger_panel = json!({"component": "sandbox_panel", "panel_id": "ledger"});
 
-    for board in [&ports, &game] {
+    for board in [&ports, &game, &finished] {
         let actor = &board.seats[board.actor].actor_id;
         let next = &board.seats[(board.actor + 1) % board.seats.len()].actor_id;
         for context in [
             viewer(actor, ViewerAccess::Player),
             viewer(next, ViewerAccess::Player),
             viewer("guest", ViewerAccess::Spectator),
+            viewer("gm", ViewerAccess::GameMaster),
+            viewer("replay", ViewerAccess::AuthorizedReplay),
         ] {
             let playing = context.access == ViewerAccess::Player;
-            let acting = playing && context.viewer_id == *actor;
-            let view = board.project(context);
+            let acting = playing && context.viewer_id == *actor && board.outcome.is_none();
+            let view = board.project(context.clone());
             for action in &view.allowed_actions {
                 let choice = &action.payload_schema["properties"]["choice"];
                 assert_eq!(choice["title"], "选择");
@@ -268,19 +278,32 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
             }
             let ui = serde_json::to_value(&view.ui_directives).unwrap();
             let mut directives = ui.as_array().unwrap().iter();
-            assert_eq!(directives.next(), Some(&board_panel));
-            assert_eq!(directives.next(), Some(&ledger_panel));
+            let layout_dir = directives.next().expect("应包含顶层 layout 指令");
+            assert_eq!(layout_dir["component"], "layout");
+            assert_eq!(layout_dir["root"]["kind"], "row");
+            let children = layout_dir["root"]["children"].as_array().unwrap();
+            assert_eq!(children.len(), 2);
+            assert_eq!(children[0]["content"], board_panel);
+            assert_eq!(children[0]["width"], json!({"fr": 3}));
+            assert_eq!(children[0]["height"], "fill");
+            assert_eq!(children[0]["min_width"], 480);
+            assert_eq!(children[1]["content"], ledger_panel);
+            assert_eq!(children[1]["width"], json!({"fr": 1}));
+            assert_eq!(children[1]["height"], "auto");
+            assert_eq!(children[1]["min_width"], 260);
+            assert_eq!(children[1]["max_width"], 360);
             if playing {
                 assert_eq!(directives.next().unwrap()["component"], "secret_drawer");
-            } else {
+            } else if context.access == ViewerAccess::Spectator {
                 assert_eq!(view.private_state, json!({}));
+            } else {
+                assert!(view.private_state.get("all_players").is_some());
             }
             assert!(directives.next().is_none());
             assert!(
-                !ui.as_array()
-                    .unwrap()
+                children
                     .iter()
-                    .any(|item| item["component"] == "table_scene")
+                    .all(|item| item["content"]["component"] != "table_scene")
             );
 
             // 免装客机通过标准控件提交同一组 choice，包括棋盘上的每个合法交点。

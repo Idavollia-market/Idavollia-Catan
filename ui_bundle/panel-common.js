@@ -30,13 +30,16 @@ window.CatanPanel = (() => {
     let readOnly = true
     let frameKey = ''
     let error = ''
+    let heightMode = 'auto'
     let lastHeight = 0
     const feedback = byId('message')
+    document.documentElement.dataset.layoutHeight = heightMode
 
     const draft = window.connectDraft((state, message) => {
       error = message
       onActionState(state)
       showFeedback()
+      resize()
     })
     function showFeedback() {
       feedback.textContent = error || (draft.busy ? '行动处理中…' : '')
@@ -54,6 +57,18 @@ window.CatanPanel = (() => {
     }
     function receive({source,data}) {
       if (source !== window.parent || !data || typeof data !== 'object') return
+      if (data.type === 'layout_mode' && (data.height === 'auto' || data.height === 'allocated')) {
+        heightMode = data.height
+        document.documentElement.dataset.layoutHeight = heightMode
+        if (heightMode === 'auto') {
+          lastHeight = 0
+          resize(true)
+          requestAnimationFrame(() => resize(true))
+        } else {
+          requestAnimationFrame(() => onResize?.())
+        }
+        return
+      }
       if (data.type === 'view_sync') {
         const next = data.view
         if (!next?.public_state || !Array.isArray(next.players) || !Array.isArray(next.allowed_actions)) return
@@ -69,25 +84,27 @@ window.CatanPanel = (() => {
           error = ''
           onView(view,{readOnly,contextChanged})
           showFeedback()
+          resize()
         }
         const speed = Number.isFinite(data.speed) && data.speed > 0 ? data.speed : 1
         onPresentation?.(data.presentation || null,speed)
       }
     }
-    function resize() {
+    function resize(force = false) {
       onResize?.()
+      if (heightMode !== 'auto') return
       const height = Math.ceil(root.getBoundingClientRect().height)
-      if (height > 0 && height !== lastHeight) {
+      if (Number.isFinite(height) && height > 0 && (force || lastHeight === 0 || Math.abs(height - lastHeight) >= 2)) {
         lastHeight = height
         window.parent.postMessage({type:'resize',height},'*')
       }
     }
 
     window.addEventListener('message',receive)
-    if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(root)
-    window.addEventListener('resize',resize)
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => resize()).observe(root)
+    window.addEventListener('resize',() => resize())
     window.parent.postMessage({ type: 'ready' }, '*')
-    requestAnimationFrame(resize)
+    requestAnimationFrame(() => resize())
     return {canAct,submit}
   }
 

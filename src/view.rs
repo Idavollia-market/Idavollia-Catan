@@ -142,12 +142,22 @@ impl Board {
             vec![]
         };
         let allowed = self.allowed_groups(&choices);
-        let mut ui = vec![UiDirective::NamedSandboxPanel {
-            panel_id: "board".into(),
-        }];
-        ui.push(UiDirective::NamedSandboxPanel {
-            panel_id: "ledger".into(),
-        });
+        let stage = layout(row([
+            item(StageComponent::NamedSandboxPanel {
+                panel_id: "board".into(),
+            })
+            .width(fr(3))
+            .height(fill())
+            .min_width(480),
+            item(StageComponent::NamedSandboxPanel {
+                panel_id: "ledger".into(),
+            })
+            .width(fr(1))
+            .height(auto())
+            .min_width(260)
+            .max_width(360),
+        ]));
+        let mut ui = vec![stage];
         let mut private = json!({});
         if let Some(p) = mine {
             private = self.private_stock(p);
