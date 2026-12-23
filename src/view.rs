@@ -147,7 +147,7 @@ impl Board {
                 panel_id: "board".into(),
             })
             .width(fr(3))
-            .height(fill())
+            .height(auto())
             .min_width(480),
             item(StageComponent::NamedSandboxPanel {
                 panel_id: "ledger".into(),

@@ -285,7 +285,7 @@ fn named_panels_share_the_seat_projection_and_keep_standard_actions() {
             assert_eq!(children.len(), 2);
             assert_eq!(children[0]["content"], board_panel);
             assert_eq!(children[0]["width"], json!({"fr": 3}));
-            assert_eq!(children[0]["height"], "fill");
+            assert_eq!(children[0]["height"], "auto");
             assert_eq!(children[0]["min_width"], 480);
             assert_eq!(children[1]["content"], ledger_panel);
             assert_eq!(children[1]["width"], json!({"fr": 1}));
