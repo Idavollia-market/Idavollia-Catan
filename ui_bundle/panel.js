@@ -627,10 +627,20 @@
     if (trade?.give && trade?.want && (stage==='trade_reply' || stage==='trade_draft')) {
       const given=resourceList(trade.give), wanted=resourceList(trade.want)
       const proposer=Number.isInteger(trade.from) ? playerName(trade.from) : '报价者'
-      sheet.append(elem('p','copy',proposer+'付出：'+given+'　索取：'+wanted))
+      const peer = Number.isInteger(trade.to) ? playerName(trade.to) : '待选交易对象'
+      sheet.append(elem('p','copy',proposer+' → '+peer+' · 付出 '+given+'　索取 '+wanted))
       if (Number.isInteger(trade.from) && own.hand) {
         const sign = view.players[trade.from]?.actor_id===view.viewer_id ? -1 : 1
         const net = trade.give.map((v,i)=>sign*(v-trade.want[i]))
+        const missing = (sign===1 ? trade.want : trade.give).map((n,i)=>Math.max(0,n-own.hand[i]))
+        if (missing.some(Boolean)) {
+          sheet.append(elem('p','copy','无法支付，缺 '+resourceList(missing)))
+        } else {
+          const detail = elem('details')
+          detail.append(elem('summary','','查看成交后本席库存'),
+            elem('p','copy',resourceList(own.hand.map((n,i)=>n+net[i])) || '无资源'))
+          sheet.append(detail)
+        }
         sheet.append(elem('p','hint','本席净变化 · '+(net.map((n,i)=>n ? RES[i]+(n>0?'+':'')+n : '').filter(Boolean).join('、') || '无')))
       }
     }
