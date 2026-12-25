@@ -143,6 +143,23 @@
     sheet.append(table)
     sheet.append(elem('p','copy','剩余发展牌：'+(state.dev_left ?? 0)))
     if (reveal) {
+      if (stock.construction) {
+        sheet.append(elem('h3','','建造计划 · 付费建造'))
+        const keys = ['road','ship','settlement','city']
+        const names = ['道路','船只','村庄','城市']
+        const {cost,left} = stock.construction
+        for (const [i,key] of keys.entries()) {
+          if (key==='ship' && state.scenario===0) continue
+          const need = cost[i].map((n,j)=>Math.max(0,n-stock.hand[j]))
+          const opts = !readOnly && view.allowed_actions.find(a=>a.action_type===key)?.payload_schema.properties.choice.oneOf
+          const status = !left[i] ? '棋子用尽' : need.some(Boolean) ? '缺 '+resourceList(need) :
+            view.phase!=='build' || view.active_speaker_id!==view.viewer_id || readOnly ? '等待建造阶段' :
+            opts?.length ? opts.length+' 处可建' : ['无可连接路段','无合法航路','检查路网、间距及剧本限制','无可升级村庄'][i]
+          const row = elem('div','build-line')
+          row.append(elem('b','',names[i]+' · 余 '+left[i]),elem('small','',resourceList(cost[i])),elem('span','',status))
+          sheet.append(row)
+        }
+      }
       const econ=stock.economy || stock
       if (econ.receipt) sheet.append(elem('p','copy',econ.receipt))
       sheet.append(elem('h3','','发展牌 · 总分 '+stock.points))

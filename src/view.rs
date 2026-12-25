@@ -21,6 +21,18 @@ impl Board {
         private["dev"] = json!(stock.dev);
         private["fresh"] = json!(stock.fresh);
         private["points"] = json!(self.points(p));
+        let (villages,cities) = self.building_limits();
+        let mut remaining = [15usize,15-self.reserved_ships(p),villages-self.reserved_settlements(p),cities];
+        for r in self.routes.iter().flatten().filter(|r| r.owner==p) {
+            let slot = usize::from(r.ship);
+            remaining[slot] = remaining[slot].saturating_sub(1);
+        }
+        for b in self.buildings.iter().flatten().filter(|b| b.owner==p) {
+            let slot = 2+usize::from(b.city);
+            remaining[slot] = remaining[slot].saturating_sub(1);
+        }
+        use crate::routes::{ROAD,SHIP,SETTLE,CITY};
+        private["construction"] = json!({"left":remaining,"cost":[ROAD,SHIP,SETTLE,CITY]});
         if let Some(note) = private["receipt"].as_str() {
             private["receipt"] = json!(format!("第 {} 席 · {note}", self.seats[p].seat_no));
         }
@@ -264,5 +276,46 @@ impl Board {
             );
         }
         batch.build()
+    }
+}
+
+impl Board {
+    /// 只提供本席当前报告，跨席标识、旧游标和未知资源一律返回空页。
+    pub(crate) fn report(&self, v: &ViewerContext, query: AgentQuery) -> Option<AgentQueryResult> {
+        if v.access != ViewerAccess::Player {return None;}
+        let p = self.viewer_seat(v)?;
+        let key = "island";
+        let id = format!("{key}-{p}");
+        let title = "海港与产出";
+        Some(match query {
+            AgentQuery::Describe => AgentQueryResult::Description { resources: vec![ResourceDescriptor {
+                key:key.into(),label:title.into(),description:"已探索地格、港口编号及本席沿岸建筑的生产点数".into()
+            }] },
+            AgentQuery::List { resource, cursor, limit } => AgentQueryResult::List {
+                items: if resource==key && cursor.is_none() && limit>0 {
+                    vec![ResourceSummary {id,title:title.into(),summary:"已探索地格、港口编号及本席沿岸建筑的生产点数".into()}]
+                } else {vec![]}, next:None
+            },
+            AgentQuery::Get { resource, id: requested, cursor, limit } => AgentQueryResult::Detail {
+                items: if resource==key && requested==id && cursor.is_none() && limit>0 {
+                    let content = self.report_text(p);
+                    vec![ResourceChunk {id,title:title.into(),content}]
+                } else {vec![]}, next:None
+            }
+        })
+    }
+
+    fn report_text(&self, p: usize) -> String {
+        let mut rows = vec![format!("{}，目标 {} 分。地格按棋盘索引排列，点数不含封锁修正。",TITLES[self.scenario as usize],self.target)];
+        for (i,(tile,cell)) in self.tiles.iter().zip(self.map().cells).enumerate() {
+            if tile.hidden || tile.kind>5 {continue;}
+            let units:u16=cell.nodes.iter().filter_map(|&v|self.buildings[v]).filter(|b|b.owner==p).map(|b|if b.city {2}else{1}).sum();
+            let resource=RES.get(tile.kind as usize).copied().unwrap_or("金田");
+            rows.push(format!("格{i} {resource} {}{}点，己方产能 {units}{}",tile.number, if tile.second>0 {format!("/{}",tile.second)} else {String::new()}, if self.robber==Some(i) {"（强盗）"}else{""}));
+        }
+        for (edge,kind) in self.ports.iter().enumerate().filter_map(|(e,k)| k.map(|n|(e,n))) {
+            rows.push(format!("边{edge} {}港",RES.get(kind as usize).copied().unwrap_or("通用")));
+        }
+        rows.join("；")
     }
 }
