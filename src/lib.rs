@@ -114,6 +114,12 @@ impl AtpPlugin for Catan {
         })
     }
 
+    fn query_agent_context(&self, input: QueryAgentContextInput) -> Result<Option<AgentQueryResult>, AbiError> {
+        if input.viewer.access != ViewerAccess::Player { return Ok(None); }
+        let game = decode_board(input.state.data)?;
+        Ok(game.report(&input.viewer, input.query))
+    }
+
     fn project_view(&self, input: ProjectViewInput) -> Result<ProjectedView, AbiError> {
         let board = decode_board(input.state.data)?;
         Ok(board.project(input.viewer))

@@ -211,3 +211,7 @@ html[data-layout-height="allocated"] #ledger #sheet {
   min-height: 0;
   overflow: auto;
 }
+
+.build-line {display:grid;gap:4px;padding:9px 0;border-bottom:1px solid var(--line)}
+.build-line small {color:var(--muted)}
+.build-line span {color:var(--ocean);font-size:.88rem;font-weight:600}

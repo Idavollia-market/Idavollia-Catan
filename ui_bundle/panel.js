@@ -610,6 +610,11 @@
     }
     const heading=elem(groups.length===1?'h2':'h3','',group.label)
     sheet.append(heading)
+    const build = ['road','ship','settlement','city'].indexOf(group.type)
+    if (stage==='build' && build>=0 && view.private_state?.construction) {
+      const {cost,left} = view.private_state.construction
+      sheet.append(elem('p','copy','费用 '+resourceList(cost[build])+' · 余 '+left[build]+' 枚 · '+group.opts.length+' 处可建'))
+    }
     if (stage==='port_setup' && Number.isInteger(state.next_port)) {
       sheet.append(elem('p','copy','待布置：'+(RES[state.next_port] || '通用')+'港'))
     }
@@ -623,6 +628,11 @@
       const given=resourceList(trade.give), wanted=resourceList(trade.want)
       const proposer=Number.isInteger(trade.from) ? playerName(trade.from) : '报价者'
       sheet.append(elem('p','copy',proposer+'付出：'+given+'　索取：'+wanted))
+      if (Number.isInteger(trade.from) && own.hand) {
+        const sign = view.players[trade.from]?.actor_id===view.viewer_id ? -1 : 1
+        const net = trade.give.map((v,i)=>sign*(v-trade.want[i]))
+        sheet.append(elem('p','hint','本席净变化 · '+(net.map((n,i)=>n ? RES[i]+(n>0?'+':'')+n : '').filter(Boolean).join('、') || '无')))
+      }
     }
     const spatial=group.opts.every(o=>o.pos)
     if (spatial) {

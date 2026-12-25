@@ -628,3 +628,33 @@ fn room_settings_start_play_and_reject_unsupported_options() {
         assert!(open(n, config).is_err());
     }
 }
+
+#[test]
+fn exploration_query_is_seat_bound_and_ignores_hidden_terrain() {
+    let (mut g,_) = started(3,3,17);
+    let who = viewer(&g.seats[0].actor_id,ViewerAccess::Player);
+    let fetch = |g:&Board,id:&str| g.report(&who,AgentQuery::Get{resource:"island".into(),id:id.into(),cursor:None,limit:1});
+    let before = fetch(&g,"island-0");
+    assert!(matches!(&before,Some(AgentQueryResult::Detail{items,..}) if items.len()==1));
+    let tile = g.tiles.iter_mut().find(|t|t.hidden).unwrap();
+    tile.number=12;
+    tile.kind=crate::map::GOLD;
+    assert_eq!(before,fetch(&g,"island-0"));
+    assert!(matches!(fetch(&g,"island-1"),Some(AgentQueryResult::Detail{items,..}) if items.is_empty()));
+    assert_eq!(g.report(&viewer(&who.viewer_id,ViewerAccess::Spectator),AgentQuery::Describe),None);
+}
+
+#[test]
+fn construction_stock_tracks_two_player_limits_and_upgrades() {
+    let (mut game, _) = started(0, 2, 15);
+    let mine = viewer(&game.seats[0].actor_id, ViewerAccess::Player);
+    game.routes[0] = Some(Route { owner: 0, ship: false, warship: false });
+    game.buildings[0] = Some(Building { owner: 0, city: false });
+    let stock = |g: &Board| g.project(mine.clone()).private_state["construction"].clone();
+    assert_eq!(stock(&game)["left"], json!([14, 15, 3, 3]));
+    game.buildings[0].as_mut().unwrap().city = true;
+    assert_eq!(stock(&game)["left"], json!([14, 15, 4, 2]));
+    assert_eq!(stock(&game)["cost"][3], json!(crate::routes::CITY));
+    let guest = game.project(viewer("guest", ViewerAccess::Spectator));
+    assert!(guest.private_state.get("construction").is_none());
+}
